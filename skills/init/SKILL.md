@@ -16,6 +16,18 @@ Padrões escolhidos na instalação do plugin:
 
 O que for detectado no repositório tem prioridade; os padrões preenchem as lacunas.
 
+## 0. Repositório vazio? Comece pelo conductor
+
+Considere o repositório **vazio** quando não houver manifesto de pacote (`package.json`, `pyproject.toml`, `go.mod`, `*.sln`, `settings.gradle*`) nem pastas de código (`apps/`, `packages/`, `src/`, `modules/`), só arquivos como `.git`, `README`, `LICENSE` e `.gitignore`.
+
+Se estiver vazio, não invente a stack a partir dos padrões da instalação. Faça antes:
+
+1. Invoque a skill `conductor:conductor-setup` para definir produto, stack e fluxo de trabalho do projeto novo.
+2. Invoque a skill `grilling` (grill-me) sobre o plano que o conductor produziu, para estressar as decisões (stack, módulos, escopo) antes de gravar qualquer coisa.
+3. Use o resultado como fonte da stack nos passos seguintes. Ele tem prioridade sobre os padrões da instalação e a decisão de criar o esqueleto (passo 5) passa a ser "sim" por padrão.
+
+Se o usuário já tiver passado pelo conductor (existe a pasta `conductor/`), pule o item 1 e leia os arquivos dele.
+
 ## 1. Inspecionar o repositório
 
 Olhe só manifestos e nomes de pastas (ainda não leia código):
