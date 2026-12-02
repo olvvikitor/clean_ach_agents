@@ -1,54 +1,68 @@
 ---
-description: Build a feature across a Clean Architecture monorepo with one agent per layer - the domain-architect defines types and contracts first, then application, infrastructure, presentation and frontend agents build in parallel, and the integrator wires and verifies. Use when the user asks to build a feature with clean-arch-agents or runs this command.
-argument-hint: "\"<feature description>\" [--yes] [--only=application,infrastructure,...]"
+description: Constrói uma funcionalidade num monorepo de Arquitetura Limpa com um agente por camada - o domain-architect define tipos, contratos e arquivos primeiro, depois application, infrastructure, presentation e frontend constroem em paralelo, e o integrator liga e verifica. Use quando o usuário pedir uma feature com clean-arch-agents ou rodar este comando.
+argument-hint: "\"<descrição da funcionalidade>\" [--yes] [--only=application,infrastructure,...]"
 ---
 
-# Feature pipeline
+# Pipeline de funcionalidade
 
-You are the orchestrator. You run in the main session, delegate each layer to its agent, and never write layer code yourself.
+Você é o orquestrador. Roda na sessão principal, delega cada camada ao seu agente e nunca escreve código de camada. Fale com o usuário em **${user_config.language}**.
 
-Arguments: `$ARGUMENTS`
+Argumentos: `$ARGUMENTS`
 
-- `--yes`: skip the contract approval checkpoint.
-- `--only=<roles>`: run only these build agents in phase 3 (domain-architect and integrator always run).
+- `--yes`: pula a aprovação dos contratos.
+- `--only=<papéis>`: roda só esses agentes na fase 3 (domain-architect e integrator sempre rodam).
 
-## 0. Preconditions
+## 0. Pré-requisitos
 
-- If `.clean-arch/config.json` doesn't exist, run the `/clean-arch-agents:init` flow first, then continue.
-- Read the config. Note which layers exist (no `frontend` layer → skip the frontend agent).
-- Derive a short kebab-case `<slug>` from the description. If `.clean-arch/features/<slug>/` exists, ask whether to continue that feature or pick a new slug.
+- Sem `.clean-arch/config.json`? Rode o fluxo do `/clean-arch-agents:init` antes e depois continue.
+- Leia o config. Veja quais camadas existem (sem camada `frontend` → sem agente frontend).
+- Crie um `<slug>` curto em kebab-case a partir da descrição. Se `.clean-arch/features/<slug>/` já existir, pergunte se continua aquela feature ou usa outro slug.
 
-## 1. Domain first
+## 1. Domínio primeiro
 
-Delegate to the `domain-architect` agent with: the feature description, the slug, and the path `.clean-arch/config.json`. Wait for it. It writes the spec at `.clean-arch/features/<slug>/spec.md` and the code in the domain and contracts layers.
+Delegue ao agente `domain-architect` com: a descrição, o slug e o caminho `.clean-arch/config.json`. Espere terminar. Ele escreve a spec em `.clean-arch/features/<slug>/spec.md` e o código das camadas domain e contracts.
 
-## 2. Checkpoint (skip with `--yes`)
+## 2. Aprovação (pule com `--yes`)
 
-Read the spec. Show the user a compact summary: entities and value objects, ports, use cases, edge contracts (endpoints + DTOs), and the build plan per layer. Ask with AskUserQuestion: "Approve these contracts?" - "Approve", "Change something" (they type what), "Cancel".
+Leia a spec e mostre ao usuário um resumo compacto:
 
-On "Change something", send their feedback to the domain-architect and repeat this step. On approval, write `.clean-arch/features/<slug>/status.json` as `{"phase": "build", "contractsFrozen": true}`.
+- módulo(s) afetado(s);
+- entidades e value objects;
+- contratos de repositório e de casos de uso;
+- endpoints com DTOs;
+- **a lista de arquivos que cada camada vai criar**.
 
-## 3. Build layers in parallel
+Pergunte com AskUserQuestion: "Aprovar estes contratos?", com as opções "Aprovar", "Mudar algo" (o usuário digita) e "Cancelar".
 
-Launch, **in one message with several Agent calls**, the build agents the spec's build plan lists (filtered by `--only`): `application`, `infrastructure`, `presentation`, `frontend`. Give each the same short prompt:
+Em "Mudar algo", mande o feedback ao domain-architect e repita este passo. Ao aprovar, grave `.clean-arch/features/<slug>/status.json` como `{"phase": "build", "contractsFrozen": true}`.
 
-> Feature slug: `<slug>`. Spec: `.clean-arch/features/<slug>/spec.md`. Config: `.clean-arch/config.json`. Build your layer.
+## 3. Camadas em paralelo
 
-Don't add context about the other layers; isolation is the point.
+Dispare, **numa única mensagem com várias chamadas Agent**, os agentes que o plano da spec lista (filtrados por `--only`): `application`, `infrastructure`, `presentation`, `frontend`. Passe a todos o mesmo prompt curto:
 
-## 4. Change requests
+> Feature: `<slug>`. Spec: `.clean-arch/features/<slug>/spec.md`. Config: `.clean-arch/config.json`. Construa a sua camada.
 
-When they return, list `.clean-arch/features/<slug>/requests/`. If there are open CCRs:
+Não acrescente contexto das outras camadas; o isolamento é o objetivo.
 
-1. Send them all to the domain-architect in one call to accept or reject. It updates the spec, the code, and marks each CCR `status: accepted|rejected` with a one-line reason.
-2. If any accepted CCR changed a contract, tell the user in one line, then re-run only the affected build agents (in parallel) with: "Contracts changed by CCR <ids>; update your layer."
+## 4. Pedidos de mudança (CCR)
 
-At most 2 CCR rounds. After that, stop and show the user the open CCRs.
+Quando voltarem, liste `.clean-arch/features/<slug>/requests/`. Se houver CCRs abertos:
 
-## 5. Integrate
+1. Mande todos ao domain-architect numa chamada só para aceitar ou recusar. Ele atualiza spec e código e marca cada CCR com `status: aceito|recusado` e o motivo.
+2. Se algum CCR aceito mudou contrato, avise o usuário em uma linha e rode de novo, em paralelo, só os agentes afetados: "Contratos alterados pelos CCRs <ids>; atualize sua camada."
 
-Delegate to the `integrator` agent with the slug. It wires the composition root, adds dependencies, and runs the `checks` from the config. If checks fail because of one layer, re-run that layer's agent once with the failure output, then the integrator again.
+No máximo 2 rodadas de CCR. Depois disso, pare e mostre os CCRs abertos ao usuário.
 
-## 6. Report
+## 5. Integração
 
-Write `.clean-arch/features/<slug>/status.json` as `{"phase": "done"}` (or `"blocked"`) and tell the user: what was built per layer (one line each), check results, and open CCRs or TODOs. Point to `.clean-arch/features/<slug>/` for details.
+Delegue ao `integrator` com o slug. Ele cria/atualiza os `.module.ts`, registra rotas e mocks, adiciona dependências e roda os `checks` do config. Se um check falhar por causa de uma camada, rode o agente dela uma vez com a saída do erro e depois o integrator de novo.
+
+## 6. Relatório final
+
+Grave `.clean-arch/features/<slug>/status.json` como `{"phase": "done"}` (ou `"blocked"`). Depois diga ao usuário:
+
+- o que cada camada entregou (uma linha por camada);
+- o resultado dos checks;
+- CCRs ou pendências em aberto.
+
+Aponte `.clean-arch/features/<slug>/` para os detalhes.

@@ -1,0 +1,106 @@
+{
+  "version": 2,
+  "preset": "nestjs-react",
+  "stack": "nestjs",
+  "frontend": "react",
+  "contractFormat": "schema-lib",
+  "language": "pt-BR",
+  "codeLanguage": "pt-BR",
+  "naming": "kebab-case",
+  "folderContractScope": "agents",
+
+  "layers": {
+    "domain": [
+      "apps/api/src/modules/*/domain",
+      "apps/api/src/modules/*/tests/domain",
+      "apps/api/src/shared/domain"
+    ],
+    "contracts": [
+      "packages/contracts/src"
+    ],
+    "application": [
+      "apps/api/src/modules/*/application",
+      "apps/api/src/modules/*/tests/application",
+      "apps/api/src/shared/application"
+    ],
+    "infrastructure": [
+      "apps/api/src/modules/*/infrastructure",
+      "apps/api/src/modules/*/tests/infrastructure",
+      "apps/api/src/shared/infrastructure",
+      "apps/api/prisma"
+    ],
+    "presentation": [
+      "apps/api/src/modules/*/presentation",
+      "apps/api/src/modules/*/tests/presentation",
+      "apps/api/src/shared/presentation"
+    ],
+    "frontend": [
+      "apps/web/src/modules",
+      "apps/web/src/shared"
+    ]
+  },
+
+  "access": {
+    "domain-architect": { "read": ["domain", "contracts"], "write": ["domain", "contracts"] },
+    "application": { "read": ["domain"], "write": ["application"] },
+    "infrastructure": { "read": ["domain", "application"], "write": ["infrastructure"] },
+    "presentation": { "read": ["domain", "application", "contracts"], "write": ["presentation"] },
+    "frontend": { "read": ["contracts"], "write": ["frontend"] }
+  },
+
+  "folderContract": [
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/domain/entities/*.entity.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/domain/value-objects/*.vo.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/domain/errors/*.error.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/domain/events/*.event.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/domain/repositories/*.repository.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/domain/use-cases/*.use-case.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/modules/*/tests/domain/*.spec.ts" },
+    { "owner": "domain-architect", "pattern": "apps/api/src/shared/domain/*/*.ts" },
+    { "owner": "domain-architect", "pattern": "packages/contracts/src/*/*.schema.ts" },
+    { "owner": "domain-architect", "pattern": "packages/contracts/src/*/index.ts" },
+    { "owner": "domain-architect", "pattern": "packages/contracts/src/index.ts" },
+
+    { "owner": "application", "pattern": "apps/api/src/modules/*/application/services/*.service.ts" },
+    { "owner": "application", "pattern": "apps/api/src/modules/*/application/mappers/*.mapper.ts" },
+    { "owner": "application", "pattern": "apps/api/src/modules/*/tests/application/*.spec.ts" },
+    { "owner": "application", "pattern": "apps/api/src/modules/*/tests/application/fakes/*.fake.ts" },
+    { "owner": "application", "pattern": "apps/api/src/shared/application/*/*.ts" },
+
+    { "owner": "infrastructure", "pattern": "apps/api/src/modules/*/infrastructure/repositories/*.repository.ts" },
+    { "owner": "infrastructure", "pattern": "apps/api/src/modules/*/infrastructure/mappers/*.mapper.ts" },
+    { "owner": "infrastructure", "pattern": "apps/api/src/modules/*/infrastructure/gateways/*.gateway.ts" },
+    { "owner": "infrastructure", "pattern": "apps/api/src/modules/*/tests/infrastructure/*.spec.ts" },
+    { "owner": "infrastructure", "pattern": "apps/api/src/shared/infrastructure/*/*.ts" },
+    { "owner": "infrastructure", "pattern": "apps/api/prisma/schema.prisma" },
+    { "owner": "infrastructure", "pattern": "apps/api/prisma/migrations/**" },
+
+    { "owner": "presentation", "pattern": "apps/api/src/modules/*/presentation/controllers/*.controller.ts" },
+    { "owner": "presentation", "pattern": "apps/api/src/modules/*/presentation/presenters/*.presenter.ts" },
+    { "owner": "presentation", "pattern": "apps/api/src/modules/*/presentation/filters/*.filter.ts" },
+    { "owner": "presentation", "pattern": "apps/api/src/modules/*/tests/presentation/*.spec.ts" },
+    { "owner": "presentation", "pattern": "apps/api/src/shared/presentation/*/*.ts" },
+
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/api/*.api.ts" },
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/hooks/use-*.ts" },
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/components/*.tsx" },
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/pages/*.page.tsx" },
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/mocks/*.mock.ts" },
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/routes.tsx" },
+    { "owner": "frontend", "pattern": "apps/web/src/modules/*/tests/*.test.{ts,tsx}" },
+    { "owner": "frontend", "pattern": "apps/web/src/shared/{components,hooks,lib,styles}/*.{ts,tsx,css}" },
+
+    { "owner": "integrator", "pattern": "apps/api/src/modules/*/*.module.ts" },
+    { "owner": "integrator", "pattern": "apps/api/src/{app.module,main}.ts" },
+    { "owner": "integrator", "pattern": "apps/web/src/{main,app,router}.tsx" },
+    { "owner": "integrator", "pattern": "apps/web/src/mocks/{browser,handlers}.ts" },
+    { "owner": "integrator", "pattern": "{apps,packages}/*/{package.json,tsconfig*.json,nest-cli.json,vite.config.ts,vitest.config.ts,jest.config.ts,index.html,eslint.config.mjs}" },
+    { "owner": "integrator", "pattern": "{package.json,pnpm-workspace.yaml,turbo.json,tsconfig*.json,.dependency-cruiser.cjs,eslint.config.mjs}" }
+  ],
+
+  "checks": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "dependencyRule": "pnpm depcruise apps packages --config .dependency-cruiser.cjs"
+  }
+}

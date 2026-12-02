@@ -1,6 +1,6 @@
 {
   "name": "clean-arch-agents",
-  "description": "Clean Architecture layer agents for monorepos.",
+  "description": "Agentes por camada da Arquitetura Limpa para monorepos.",
   "owner": {
     "name": "João Victor Oliveira",
     "url": "https://github.com/olvvikitor"
@@ -9,7 +9,7 @@
     {
       "name": "clean-arch-agents",
       "source": "./",
-      "description": "One agent per Clean Architecture layer in a monorepo, domain-first and contract-driven."
+      "description": "Um agente por camada da Arquitetura Limpa em monorepo: domínio primeiro, contratos congelados, camadas em paralelo, contrato de pastas por módulo."
     }
   ]
 }

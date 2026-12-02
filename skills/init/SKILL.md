@@ -1,48 +1,58 @@
 ---
-description: Set up clean-arch-agents in the current monorepo - detect the stack, map each Clean Architecture layer to folders, and write .clean-arch/config.json. Use when the user asks to set up or configure clean-arch-agents, or when /clean-arch-agents:feature finds no config.
+description: Configura o clean-arch-agents no monorepo atual - detecta a stack, define o contrato de pastas por módulo e grava .clean-arch/config.json. Use quando o usuário pedir para configurar o clean-arch-agents, ou quando /clean-arch-agents:feature não encontrar o config.
 argument-hint: "[--scaffold]"
 ---
 
-# Initialize clean-arch-agents in this repo
+# Inicializar o clean-arch-agents neste repositório
 
-The user chose these defaults when installing the plugin:
+Fale com o usuário em **${user_config.language}**.
 
-- Backend stack: `${user_config.stack}`
+Padrões escolhidos na instalação do plugin:
+
+- Stack do backend: `${user_config.stack}`
 - Frontend: `${user_config.frontend}`
-- Edge contract format: `${user_config.contract_format}`
+- Formato dos contratos: `${user_config.contract_format}`
+- Idioma: `${user_config.language}`
 
-Repo detection wins over the defaults; the defaults fill the gaps.
+O que for detectado no repositório tem prioridade; os padrões preenchem as lacunas.
 
-## 1. Inspect the repo
+## 1. Inspecionar o repositório
 
-Look for (do not read source code yet, only manifests and folder names):
+Olhe só manifestos e nomes de pastas (ainda não leia código):
 
-- Monorepo tooling: `pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `lerna.json`, `workspaces` in root `package.json`, `settings.gradle(.kts)`, `*.sln`, `go.work`, `[tool.uv.workspace]` in `pyproject.toml`, `composer.json`.
-- Existing folders that look like layers: `domain`, `core`, `entities`, `application`, `use-cases`, `usecases`, `infra`, `infrastructure`, `adapters`, `api`, `server`, `http`, `web`, `frontend`, `client`, `contracts`, `shared`, `dto`.
-- If `.clean-arch/config.json` already exists, show it and ask whether to keep or redo it.
+- Monorepo: `pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `workspaces` no `package.json` raiz, `settings.gradle(.kts)`, `*.sln`, `go.work`, `pyproject.toml`.
+- Frameworks: `@nestjs/core`, `react`, `next`, `vue`, `@angular/core` nos `package.json`; `prisma/schema.prisma`; `typeorm`.
+- Pastas que já parecem módulos ou camadas: `modules/`, `domain/`, `application/`, `infra/`, `controllers/`, `services/`, `repositories/`.
+- Se `.clean-arch/config.json` já existir, mostre um resumo e pergunte se mantém ou refaz.
 
-Read `${CLAUDE_PLUGIN_ROOT}/reference/stacks.md` for the suggested layout and dependency-rule checker per stack.
+## 2. Escolher a base do config
 
-## 2. Propose the mapping
+- Stack `nestjs` com frontend `react`, `none` ou desconhecido → parta de `${CLAUDE_PLUGIN_ROOT}/reference/presets/nestjs-react.json`. Sem frontend, remova a camada `frontend`, as regras `owner: frontend` e as regras do `apps/web` do integrator.
+- Outras stacks → gere um config **no mesmo formato** do preset (módulo → camada → pastas com sufixo fixo, cada pasta com um dono), usando o layout de `${CLAUDE_PLUGIN_ROOT}/reference/stacks.md`.
+- Se o repositório já tem uma estrutura própria, adapte `layers` e `folderContract` a ela em vez de impor o preset.
 
-Build a table `layer → folder(s)` for: domain, contracts, application, infrastructure, presentation, frontend. Use existing folders when they clearly match; otherwise the suggested layout for the stack. If frontend is `none`, drop that layer.
+Preencha `language` com `${user_config.language}` e `contractFormat` com `${user_config.contract_format}`.
 
-Show the table and confirm with AskUserQuestion (one question: "Use this layer mapping?" with options "Yes", "Edit paths", and - only if folders are missing - "Yes and scaffold empty packages"). If they edit, apply their changes and confirm once more.
+## 3. Confirmar com o usuário
 
-## 3. Write the config
+Mostre a árvore de um módulo de exemplo (como em `${CLAUDE_PLUGIN_ROOT}/reference/estrutura.md`, mas com os caminhos reais) e pergunte com AskUserQuestion, em uma única chamada:
 
-Write `.clean-arch/config.json` following `${CLAUDE_PLUGIN_ROOT}/reference/config.example.json`:
+1. "Usar esta estrutura de pastas?": "Sim", "Ajustar" (o usuário digita o que muda) e, se faltam pastas, "Sim e criar o esqueleto".
+2. "Idioma dos nomes no código?": "Português (criarProduto, produtos/)" ou "Inglês (createProduct, products/)". Grava em `codeLanguage` (`pt-BR` ou `en`).
+3. "O contrato de pastas vale para quem?": "Só para os agentes do plugin" (`folderContractScope: "agents"`) ou "Para tudo nesta sessão, inclusive você" (`"all"`).
 
-- `layers`: the confirmed mapping (arrays of repo-relative paths, no trailing slash).
-- `access`: copy the example's matrix unchanged unless the user asked otherwise. Remove `frontend` entries when there is no frontend.
-- `checks`: the real commands for this repo's typecheck, tests and dependency-rule checker. If a checker isn't installed, set the command anyway and tell the user what to install.
+Se pedirem ajuste, aplique e confirme de novo uma vez.
 
-Create `.clean-arch/features/` and a `.clean-arch/README.md` with two lines explaining the folder. This folder is meant to be committed.
+## 4. Gravar
 
-## 4. Scaffold (only if asked, or with `--scaffold`)
+- `.clean-arch/config.json` com o resultado.
+- `checks`: os comandos reais de typecheck, testes e regra de dependência deste repositório. Se a ferramenta não estiver instalada, grave o comando mesmo assim e avise o que instalar.
+- `.clean-arch/features/` vazia e `.clean-arch/README.md` com duas linhas explicando a pasta. A pasta deve ir para o git.
 
-Create each missing layer as an empty package/module for the stack (manifest + entry file + typecheck config), wire it into the monorepo tooling, and add the dependency-rule checker config enforcing the rule in `${CLAUDE_PLUGIN_ROOT}/reference/rules.md`. Don't write business code.
+## 5. Esqueleto (só com "criar o esqueleto" ou `--scaffold`)
 
-## 5. Finish
+Para o preset nestjs-react, crie: workspace pnpm, `apps/api` (Nest + Prisma + Jest), `apps/web` (Vite + React + TanStack Query + MSW + Vitest), `packages/contracts` (zod), as pastas `shared/` e a config do dependency-cruiser aplicando as regras de `${CLAUDE_PLUGIN_ROOT}/reference/regras.md`. Nada de código de negócio. Todo arquivo criado tem que caber no `folderContract`.
 
-Tell the user in 3 lines: config written, which layers are mapped, and that `/clean-arch-agents:feature "<description>"` starts a feature.
+## 6. Finalizar
+
+Diga em 3 linhas: config gravado, como ficou a estrutura e que `/clean-arch-agents:feature "<descrição>"` inicia uma funcionalidade.

@@ -1,34 +1,41 @@
 {
   "name": "clean-arch-agents",
   "displayName": "Clean Architecture Agents",
-  "version": "0.1.0",
-  "description": "One agent per Clean Architecture layer in a monorepo. The domain agent defines types and contracts first; the other layers then build in parallel without seeing each other.",
+  "version": "0.2.0",
+  "description": "Um agente por camada da Arquitetura Limpa em monorepo. O domínio define tipos e contratos primeiro; as outras camadas constroem em paralelo sem se ver, dentro de um contrato de pastas por módulo.",
   "author": {
     "name": "João Victor Oliveira",
     "url": "https://github.com/olvvikitor"
   },
   "repository": "https://github.com/olvvikitor/clean-arch-agents",
   "license": "MIT",
-  "keywords": ["clean-architecture", "monorepo", "ddd", "subagents", "contract-first"],
+  "keywords": ["clean-architecture", "arquitetura-limpa", "monorepo", "nestjs", "react", "ddd", "subagents", "contract-first"],
   "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Idioma / Language",
+      "description": "Idioma de specs, relatórios, CCRs, comentários e respostas dos agentes.",
+      "options": ["pt-BR", "en", "es"],
+      "default": "pt-BR"
+    },
     "stack": {
       "type": "string",
-      "title": "Backend stack",
-      "description": "Default backend language/stack. The init skill uses it when it can't detect the stack from the repo.",
-      "options": ["typescript-node", "python", "java-kotlin", "csharp-dotnet", "go", "php", "other"],
-      "default": "typescript-node"
+      "title": "Stack do backend",
+      "description": "Stack padrão. nestjs usa o preset completo nestjs-react; as outras geram o config no mesmo formato.",
+      "options": ["nestjs", "typescript-node", "python", "java-kotlin", "csharp-dotnet", "go", "php", "other"],
+      "default": "nestjs"
     },
     "frontend": {
       "type": "string",
       "title": "Frontend",
-      "description": "Default frontend framework, or none if your monorepo has no frontend.",
+      "description": "Framework do frontend, ou none se o monorepo não tiver frontend.",
       "options": ["react", "nextjs", "vue", "angular", "svelte", "react-native", "none", "other"],
       "default": "react"
     },
     "contract_format": {
       "type": "string",
-      "title": "Edge contract format",
-      "description": "How the domain agent publishes the contracts the API and frontend share.",
+      "title": "Formato dos contratos da borda",
+      "description": "Como o domain-architect publica os contratos que API e frontend compartilham. schema-lib = zod/pydantic.",
       "options": ["schema-lib", "openapi", "protobuf", "graphql"],
       "default": "schema-lib"
     }

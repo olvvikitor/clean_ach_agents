@@ -1,27 +1,34 @@
-# Stack conventions
+# Stacks
 
-Used by the init skill to propose a layout and a dependency-rule checker, and by the layer agents for idioms. Paths are suggestions; the project's `.clean-arch/config.json` always wins.
+## Preset pronto
 
-| Stack | Suggested layout | Contracts (schema-lib) | Dependency-rule checker |
+| Preset | Arquivo | Conteúdo |
+| :- | :- | :- |
+| `nestjs-react` | `presets/nestjs-react.json` | NestJS + Prisma + Jest na API, React + Vite + TanStack Query + MSW + Vitest no web, zod nos contracts, pnpm workspaces. Estrutura em `estrutura.md`. |
+
+## Outras stacks (o init gera o config seguindo o mesmo formato)
+
+Mesma ideia: módulo de domínio → camadas → pastas com sufixo fixo, cada pasta com um dono.
+
+| Stack | Layout por módulo | Contracts | Checagem da regra de dependência |
 | :- | :- | :- | :- |
-| typescript-node | `packages/domain`, `packages/contracts`, `packages/application`, `packages/infrastructure`, `apps/api`, `apps/web` | zod | dependency-cruiser or eslint-plugin-boundaries |
-| python | `packages/domain`, `packages/contracts`, `packages/application`, `packages/infrastructure`, `apps/api` (uv workspace) | pydantic | import-linter |
-| java-kotlin | Gradle modules `domain`, `contracts`, `application`, `infrastructure`, `api` | records / Jackson DTOs | ArchUnit |
-| csharp-dotnet | Projects `Domain`, `Contracts`, `Application`, `Infrastructure`, `Api` in one `.sln` | records | NetArchTest |
-| go | `internal/domain`, `pkg/contracts`, `internal/app`, `internal/infra`, `cmd/api` (go.work if multi-module) | structs + json tags | go-arch-lint |
-| php | `src/Domain`, `src/Contracts`, `src/Application`, `src/Infrastructure`, `src/Presentation` | DTO classes | deptrac |
+| typescript-node (Express/Fastify) | igual ao preset, sem `.module.ts`; DI manual em `shared/infrastructure/container/` | zod | dependency-cruiser |
+| python | `src/modules/<modulo>/{domain,application,infrastructure,presentation}/` | pydantic | import-linter |
+| java-kotlin | pacote `<base>.<modulo>.{domain,application,infrastructure,presentation}` | records | ArchUnit |
+| csharp-dotnet | `Modules/<Modulo>/{Domain,Application,Infrastructure,Presentation}` | records | NetArchTest |
+| go | `internal/<modulo>/{domain,app,infra,http}` | structs | go-arch-lint |
+| php | `src/<Modulo>/{Domain,Application,Infrastructure,Presentation}` | DTOs | deptrac |
 
-Frontend mock tooling when it can't call a real API yet:
+## Mocks no frontend
 
-| Frontend | Mocks from contracts |
+| Frontend | Mocks a partir dos contracts |
 | :- | :- |
-| react / nextjs / vue / svelte | MSW handlers typed from the contracts package |
-| angular | HttpClient interceptor or MSW |
+| react / nextjs / vue / svelte | MSW |
+| angular | interceptor do HttpClient ou MSW |
 | react-native | MSW (native) |
 
-Contract formats:
+## Formatos de contrato
 
-- **schema-lib**: schemas in the stack's validation library (zod, pydantic…), types inferred from them. Best for single-language monorepos.
-- **openapi**: `contracts/openapi.yaml` is the source of truth; generate clients/types per side.
-- **protobuf**: `.proto` files; generate per side.
-- **graphql**: SDL schema file; codegen per side.
+- **schema-lib**: schemas na lib de validação da stack (zod, pydantic…), tipos inferidos deles. Melhor para monorepo de uma linguagem só.
+- **openapi**: `contracts/openapi.yaml` é a fonte da verdade; cada lado gera seus tipos.
+- **protobuf** / **graphql**: arquivos `.proto` ou SDL; codegen em cada lado.
