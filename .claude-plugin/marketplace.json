@@ -1,0 +1,15 @@
+{
+  "name": "clean-arch-agents",
+  "description": "Clean Architecture layer agents for monorepos.",
+  "owner": {
+    "name": "João Victor Oliveira",
+    "url": "https://github.com/olvvikitor"
+  },
+  "plugins": [
+    {
+      "name": "clean-arch-agents",
+      "source": "./",
+      "description": "One agent per Clean Architecture layer in a monorepo, domain-first and contract-driven."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "clean-arch-agents",
+  "displayName": "Clean Architecture Agents",
+  "version": "0.1.0",
+  "description": "One agent per Clean Architecture layer in a monorepo. The domain agent defines types and contracts first; the other layers then build in parallel without seeing each other.",
+  "author": {
+    "name": "João Victor Oliveira",
+    "url": "https://github.com/olvvikitor"
+  },
+  "repository": "https://github.com/olvvikitor/clean-arch-agents",
+  "license": "MIT",
+  "keywords": ["clean-architecture", "monorepo", "ddd", "subagents", "contract-first"],
+  "userConfig": {
+    "stack": {
+      "type": "string",
+      "title": "Backend stack",
+      "description": "Default backend language/stack. The init skill uses it when it can't detect the stack from the repo.",
+      "options": ["typescript-node", "python", "java-kotlin", "csharp-dotnet", "go", "php", "other"],
+      "default": "typescript-node"
+    },
+    "frontend": {
+      "type": "string",
+      "title": "Frontend",
+      "description": "Default frontend framework, or none if your monorepo has no frontend.",
+      "options": ["react", "nextjs", "vue", "angular", "svelte", "react-native", "none", "other"],
+      "default": "react"
+    },
+    "contract_format": {
+      "type": "string",
+      "title": "Edge contract format",
+      "description": "How the domain agent publishes the contracts the API and frontend share.",
+      "options": ["schema-lib", "openapi", "protobuf", "graphql"],
+      "default": "schema-lib"
+    }
+  }
+}
